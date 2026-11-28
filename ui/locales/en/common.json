@@ -6,5 +6,11 @@
   "logout": "Logout",
   "profile": "Profile",
   "recover": "Lost Password",
-  "register": "Create Account"
+  "register": "Create Account",
+  "error": {
+    "title": "Oops, something went wrong",
+    "message": "An unexpected error occurred. Try again or go back to the start.",
+    "retry": "Try again",
+    "home": "Go back to the start"
+  }
 }

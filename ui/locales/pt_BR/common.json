@@ -6,5 +6,11 @@
   "logout": "Sair",
   "profile": "Perfil",
   "recover": "Senha perdida",
-  "register": "Criar Conta"
+  "register": "Criar Conta",
+  "error": {
+    "title": "Ops, algo deu errado",
+    "message": "Ocorreu um erro inesperado. Tente novamente ou volte ao início.",
+    "retry": "Tentar novamente",
+    "home": "Voltar ao início"
+  }
 }

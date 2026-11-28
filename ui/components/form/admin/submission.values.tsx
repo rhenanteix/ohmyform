@@ -28,16 +28,19 @@ export const SubmissionValues: React.FC<Props> = (props) => {
         return `${row.id}`
       },
     },
-    {
-      title: t('submission:value'),
-      render(_, row) {
-        try {
-          return fieldTypes[row.type]?.displayValue(row.value)
-        } catch (e) {
-          return row.value
-        }
+      {
+        title: t('submission:value'),
+        render(_, row) {
+          const type = row.type
+          const value = row.value == null || row.value === '' ? null : row.value
+          const renderer = fieldTypes[type]?.displayValue
+          try {
+            return renderer ? renderer(value ?? '') : value ?? '-'
+          } catch {
+            return value ?? '-'
+          }
+        },
       },
-    },
   ]
 
   return (

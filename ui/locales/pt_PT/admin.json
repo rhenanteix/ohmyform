@@ -40,7 +40,8 @@
   "settings": "Configurações",
   "role": {
     "admin": "Administrador",
-    "superuser": "Superusuário"
+    "superuser": "Superusuário",
+    "user": "Utilizador"
   },
   "forms": "Formulários",
   "formsSubtitle": "Gerencie todos os seus formulários em um só lugar",

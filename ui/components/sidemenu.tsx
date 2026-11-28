@@ -10,48 +10,24 @@ export interface SideMenuElement {
   group?: boolean
   href?: string
   icon?: JSX.Element
-  role?: 'superuser' | 'admin'
+  role?: 'superuser' | 'admin' | 'user'
 }
 
 export const sideMenu: SideMenuElement[] = [
+  { key: 'home', name: 'admin:home', href: '/admin', icon: <HomeOutlined /> },
   {
-    key: 'home',
-    name: 'admin:home',
-    href: '/admin',
-    icon: <HomeOutlined />,
-  },
-  {
-    key: 'profile',
-    name: 'admin:profile',
-    href: '/admin/profile',
-    icon: <UserOutlined />,
-  },
-  {
-    key: 'public',
+    key: 'forms',
     name: 'admin:forms',
-    group: true,
-    role: 'admin',
-    items: [
-      {
-        key: 'forms',
-        name: 'admin:forms',
-        href: '/admin/forms',
-        icon: <MessageOutlined />,
-      },
-    ],
+    href: '/admin/forms',
+    icon: <MessageOutlined />,
+    role: 'user',
   },
+  { key: 'profile', name: 'admin:profile', href: '/admin/profile', icon: <UserOutlined /> },
   {
     key: 'administration',
     name: 'admin:administration',
     group: true,
-    role: 'superuser',
-    items: [
-      {
-        key: 'users',
-        name: 'admin:users',
-        href: '/admin/users',
-        icon: <TeamOutlined />,
-      },
-    ],
+    role: 'admin',
+    items: [{ key: 'users', name: 'admin:users', href: '/admin/users', icon: <TeamOutlined /> }],
   },
 ]

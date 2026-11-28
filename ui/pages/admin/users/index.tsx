@@ -531,4 +531,4 @@ const UsersPage: NextPage = () => {
   );
 };
 
-export default withAuth(UsersPage, ['admin']);
+export default withAuth(UsersPage, ['admin', 'superuser']);
