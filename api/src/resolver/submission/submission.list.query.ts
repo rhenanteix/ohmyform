@@ -29,6 +29,11 @@ export class SubmissionListQuery {
     @Args('filter', {type: () => SubmissionPagerFilterInput, defaultValue: new SubmissionPagerFilterInput()}) filter: SubmissionPagerFilterInput,
     @Context('cache') cache: ContextCache,
   ): Promise<SubmissionPagerModel> {
+    const isAdmin = user.roles.some((r) => r === 'admin' || r === 'superuser')
+    if (!isAdmin && form.admin.id !== user.id) {
+      throw new Error('forbidden')
+    }
+
     const [submissions, total] = await this.submissionService.find(
       form,
       start,

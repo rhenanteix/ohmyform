@@ -40,9 +40,9 @@
   "settings": "Settings",
   "role": {
     "admin": "Admin",
-    "superuser": "Superuser"
+    "superuser": "Superuser",
+    "user": "User"
   },
-  "forms": "Forms",
   "formsSubtitle": "Manage all your forms in one centralized place",
   "new": "New Form",
   "createNow": "Create Now",
@@ -92,7 +92,8 @@
   "allRoles": "All Roles",
   "role": {
     "admin": "Admin",
-    "superuser": "Superuser"
+    "superuser": "Superuser",
+    "user": "User"
   },
   "new": "New User",
   "createFirst": "Create First User",

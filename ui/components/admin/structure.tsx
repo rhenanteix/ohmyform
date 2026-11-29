@@ -9,7 +9,8 @@ import { useRouter } from 'next/router'
 import React, { CSSProperties, FunctionComponent, useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMeQuery } from '../../graphql/query/me.query'
-import { languages } from '../../i18n'
+import { LanguageSelector as SharedLanguageSelector } from '../language-selector'
+import { WorkspaceStyle } from './workspace-style'
 import { sideMenu, SideMenuElement } from '../sidemenu'
 import { clearAuth } from '../with.auth'
 import { useWindowSize } from '../use.window.size'
@@ -245,8 +246,34 @@ const GitHubStar = styled.a`
   }
 `
 
+const HelpLink = styled.a`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--omf-radius-md);
+  background: var(--omf-color-surface-secondary);
+  border: 1px solid var(--omf-color-border);
+  color: var(--omf-color-text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: var(--omf-transition);
+  margin-top: 8px;
+
+  &:hover {
+    background: var(--omf-color-primary-50);
+    border-color: var(--omf-color-primary-300);
+    color: var(--omf-color-primary-700);
+  }
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+`
+
 export const AdminStructure: FunctionComponent<Props> = (props) => {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const size = useWindowSize()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { theme, toggleTheme } = useTheme()
@@ -255,8 +282,7 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
   const router = useRouter()
   const user = useMeQuery()
 
-  const shouldShowMenu =
-    !user.loading && user.data && user.data.me.onboardingCompleted
+  const shouldShowMenu = !user.loading && user.data && user.data.me.onboardingCompleted
 
   useEffect(() => {
     if (props.selected) {
@@ -284,21 +310,13 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
     if (!user.data.me.onboardingCompleted && !isOnboarding) {
       void router.replace('/admin/onboarding')
     }
-  }, [
-    user.loading,
-    user.data,
-    router.pathname,
-  ])
+  }, [user.loading, user.data, router.pathname])
 
   const closeSidebar = () => setSidebarOpen(false)
 
   const handleSignOut = async () => {
     clearAuth()
     router.reload()
-  }
-
-  const handleLanguageChange = (lang: string) => {
-    i18n.changeLanguage(lang)
   }
 
   const buildMenu = (data: SideMenuElement[]): JSX.Element[] => {
@@ -367,11 +385,12 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
       })
   }
 
-  const userName = user.data?.me.username || 'Usuário'
+  const userName = user.data?.me.username || t('admin:username')
   const userRole = user.data?.me.roles?.[0] || 'admin'
 
   return (
     <>
+      <WorkspaceStyle />
       <AdminRoot sidebarOpen={sidebarOpen} className="admin">
         <MobileBackdrop visible={sidebarOpen} onClick={closeSidebar} />
         <AdminHeader>
@@ -384,7 +403,7 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
               {size.width < 768 ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
             </SidebarToggle>
             <Brand>
-              <Logo width={36} height={36} brandText />
+              <Logo href="/admin" width={32} height={32} brandText />
             </Brand>
           </HeaderLeft>
 
@@ -406,15 +425,6 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
                     >
                       {t('admin:profile')}
                     </Menu.Item>
-                    <Menu.Item
-                      key="settings"
-                      onClick={() => {
-                        router.push('/admin/profile')
-                        closeSidebar()
-                      }}
-                    >
-                      {t('admin:settings')}
-                    </Menu.Item>
                     <Menu.Divider key="d1" />
                     <Menu.Item key="logout" onClick={handleSignOut} danger>
                       {t('admin:logout')}
@@ -423,7 +433,7 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
                 }
                 trigger={['click']}
               >
-                <UserMenuTrigger type="button" aria-label="Abrir menu da conta">
+                <UserMenuTrigger type="button" aria-label={t('workspace:accountMenu')}>
                   <UserInfo>
                     <UserName>{userName}</UserName>
                     <UserRole>{t(`admin:role.${userRole.toLowerCase()}`)}</UserRole>
@@ -453,9 +463,21 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
               fontWeight: 600,
             }}
           >
-            MEU ESPAÇO
+            {t('workspace:mySpace')}
           </div>
-          {shouldShowMenu && <div style={{ padding: '0 16px 20px' }}><Button fullWidth onClick={() => { closeSidebar(); void router.push('/admin/forms/create') }}>+ Criar formulário</Button></div>}
+          {shouldShowMenu && (
+            <div style={{ padding: '0 16px 20px' }}>
+              <Button
+                fullWidth
+                onClick={() => {
+                  closeSidebar()
+                  void router.push('/admin/forms/create')
+                }}
+              >
+                + {t('admin:createForm')}
+              </Button>
+            </div>
+          )}
           <Menu
             mode="inline"
             style={{ flex: 1 }}
@@ -469,34 +491,7 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
           </Menu>
 
           <LanguageSelector>
-            <select
-              aria-label="Idioma da interface"
-              value={
-                i18n.language.startsWith('pt')
-                  ? i18n.language.includes('PT')
-                    ? 'pt_PT'
-                    : 'pt_BR'
-                  : i18n.language.replace(/-.*/, '')
-              }
-              onChange={(e) => handleLanguageChange(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: 'var(--omf-radius-md)',
-                border: '1px solid var(--omf-color-border)',
-                background: 'var(--omf-color-surface)',
-                color: 'var(--omf-color-text-primary)',
-                fontSize: '13px',
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
-            >
-              {languages.map((language) => (
-                <option key={language} value={language}>
-                  {t(`language:${language}`)}
-                </option>
-              ))}
-            </select>
+            <SharedLanguageSelector />
           </LanguageSelector>
 
           <div
@@ -512,8 +507,11 @@ export const AdminStructure: FunctionComponent<Props> = (props) => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              ⭐ Star no GitHub
+              ☆ {t('workspace:github')}
             </GitHubStar>
+            <HelpLink href="/admin/onboarding" target="_blank" rel="noopener noreferrer">
+              ? {t('workspace:help')}
+            </HelpLink>
             <VersionBadge>v{process.env.VERSION || process.env.version || '1.0.0'}</VersionBadge>
           </div>
         </AdminSider>

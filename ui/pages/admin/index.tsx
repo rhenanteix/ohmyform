@@ -1,3 +1,5 @@
+import { dateLocale } from '../../i18n'
+import { useTranslation } from 'react-i18next'
 import React from 'react'
 import { useQuery } from '@apollo/client'
 import { Alert, Skeleton } from 'antd'
@@ -52,7 +54,7 @@ const DashboardView = styled.div`
     align-items: center;
     gap: 10px;
     padding: 13px 18px;
-    background: #245d4c;
+    background: var(--omf-gradients-primary);
     color: white;
     border-radius: 8px;
     font-weight: 600;
@@ -222,7 +224,7 @@ const DashboardView = styled.div`
     color: #52664b;
   }
   .guide a {
-    color: #245d4c;
+    color: var(--omf-colors-text-link);
     font-size: 12px;
     font-weight: 600;
     display: inline-flex;
@@ -262,32 +264,40 @@ const DashboardView = styled.div`
     }
   }
 `
-const Dashboard = () => {
+const Dashboard = ({ me }: { me?: { roles: string[] } }) => {
+  const { t, i18n } = useTranslation()
   const { data, loading, error } = useQuery<AdminStatisticQueryData>(ADMIN_STATISTIC_QUERY)
   const forms = useFormPagerQuery({ variables: { start: 0, limit: 5 } })
+  const isAdmin = Boolean(me?.roles.some((r) => r === 'admin' || r === 'superuser'))
   const stats = [
-    { label: 'Formulários criados', value: data?.forms.total, icon: <FiFileText /> },
-    { label: 'Respostas recebidas', value: data?.submissions.total, icon: <FiMessageSquare /> },
-    { label: 'Usuários na plataforma', value: data?.users.total, icon: <FiUsers /> },
+    { label: t('workspace:formsCreated'), value: data?.forms.total, icon: <FiFileText /> },
+    {
+      label: t('workspace:responsesReceived'),
+      value: data?.submissions.total,
+      icon: <FiMessageSquare />,
+    },
+    ...(isAdmin
+      ? [{ label: t('workspace:platformUsers'), value: data?.users.total, icon: <FiUsers /> }]
+      : []),
   ]
   return (
     <AdminStructure selected="home" padded={false}>
       <DashboardView>
         <div className="welcome">
           <div>
-            <div className="overline">SEU ESPAÇO DE TRABALHO</div>
-            <h1>Boas ideias começam aqui.</h1>
-            <p>Crie, compartilhe e acompanhe suas próximas conversas.</p>
+            <div className="overline">{t('workspace:workspace')}</div>
+            <h1>{t('workspace:welcome')}</h1>
+            <p>{t('workspace:welcomeDescription')}</p>
           </div>
           <a className="primary-action" href="/admin/forms/create">
-            <FiPlus /> Criar formulário
+            <FiPlus /> {t('workspace:create')}
           </a>
         </div>
         {error && (
           <Alert
             type="error"
             showIcon
-            message="Não foi possível carregar os indicadores."
+            message={t('workspace:statsError')}
             style={{ marginBottom: 20 }}
           />
         )}
@@ -302,7 +312,9 @@ const Dashboard = () => {
                 <Skeleton.Input active size="small" style={{ marginTop: 12 }} />
               ) : (
                 <strong>
-                  {stat.value === undefined ? '—' : stat.value.toLocaleString('pt-BR')}
+                  {stat.value === undefined
+                    ? '—'
+                    : stat.value.toLocaleString(dateLocale(i18n.language))}
                 </strong>
               )}
             </div>
@@ -311,9 +323,9 @@ const Dashboard = () => {
         <div className="workspace">
           <section className="panel">
             <div className="panel-heading">
-              <h2>Seus formulários</h2>
+              <h2>{t('workspace:yourForms')}</h2>
               <a href="/admin/forms">
-                Ver todos <FiArrowRight />
+                {t('workspace:viewAll')} <FiArrowRight />
               </a>
             </div>
             {forms.loading ? (
@@ -321,7 +333,7 @@ const Dashboard = () => {
                 <Skeleton active />
               </div>
             ) : forms.error ? (
-              <Alert type="error" message="Não foi possível carregar os formulários." />
+              <Alert type="error" message={t('workspace:formsError')} />
             ) : forms.data?.pager.entries.length ? (
               forms.data.pager.entries.map((form) => (
                 <a className="form-row" href={`/admin/forms/${form.id}`} key={form.id}>
@@ -331,11 +343,12 @@ const Dashboard = () => {
                   <span className="form-info">
                     <strong>{form.title}</strong>
                     <small>
-                      {form.language} · {new Date(form.created).toLocaleDateString('pt-BR')}
+                      {t(`language:${form.language}`)} ·{' '}
+                      {new Date(form.created).toLocaleDateString(dateLocale(i18n.language))}
                     </small>
                   </span>
                   <span className={`status ${form.isLive ? 'live' : ''}`}>
-                    {form.isLive ? 'Publicado' : 'Rascunho'}
+                    {form.isLive ? t('workspace:published') : t('workspace:draft')}
                   </span>
                   <FiArrowUpRight />
                 </a>
@@ -343,10 +356,10 @@ const Dashboard = () => {
             ) : (
               <div className="empty">
                 <FiFileText />
-                <h2>Sua primeira ideia merece um formulário.</h2>
-                <p>Comece com uma pergunta e descubra o que as pessoas têm para contar.</p>
+                <h2>{t('workspace:firstIdea')}</h2>
+                <p>{t('workspace:firstIdeaDescription')}</p>
                 <a className="primary-action" href="/admin/forms/create">
-                  <FiPlus /> Criar primeiro formulário
+                  <FiPlus /> {t('workspace:createFirst')}
                 </a>
               </div>
             )}
@@ -354,26 +367,24 @@ const Dashboard = () => {
           <aside className="guide">
             <span aria-hidden="true">✳</span>
             <h2>
-              Pequenas perguntas.
+              {t('workspace:guideTitle')}
               <br />
-              Grandes descobertas.
+              {t('workspace:guideSubtitle')}
             </h2>
-            <p>Um bom formulário é uma conversa. Vamos começar?</p>
+            <p>{t('workspace:guideDescription')}</p>
             <ol>
-              <li>Escolha o que você quer descobrir</li>
-              <li>Personalize as suas perguntas</li>
-              <li>Publique e compartilhe o link</li>
+              <li>{t('workspace:guideStep1')}</li>
+              <li>{t('workspace:guideStep2')}</li>
+              <li>{t('workspace:guideStep3')}</li>
             </ol>
             <a href="/admin/forms/create">
-              Tirar uma ideia do papel <FiArrowRight />
+              {t('workspace:guideAction')} <FiArrowRight />
             </a>
-            <p className="tip">
-              Dica: perguntas curtas e claras tornam a experiência mais leve para quem responde.
-            </p>
+            <p className="tip">{t('workspace:guideTip')}</p>
           </aside>
         </div>
       </DashboardView>
     </AdminStructure>
   )
 }
-export default withAuth(Dashboard, ['admin'])
+export default withAuth(Dashboard, ['admin', 'user'])

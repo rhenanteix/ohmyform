@@ -1,6 +1,5 @@
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useMeQuery } from '../graphql/query/me.query'
 import { LoadingPage } from './loading.page'
 
@@ -18,7 +17,6 @@ export const setAuth = (access: string, refresh: string): void => {
 export const withAuth = (Component: any, roles: string[] = [], optional?: boolean): React.FC => {
   // eslint-disable-next-line react/display-name
   return (props) => {
-    const { t } = useTranslation()
     const router = useRouter()
     const [access, setAccess] = useState(false)
     const { loading, data, error } = useMeQuery()
@@ -51,17 +49,17 @@ export const withAuth = (Component: any, roles: string[] = [], optional?: boolea
       setAccess(next)
 
       if (!next) {
-        router.push('/').catch((e: Error) => console.error('failed to redirect to /', e))
+        router.push('/403').catch((e: Error) => console.error('failed to redirect to 403', e))
       }
     }, [data])
 
     if (!optional) {
       if (loading) {
-        return <LoadingPage message={t('loadingCredentials')} />
+        return <LoadingPage />
       }
 
       if (!access) {
-        return <LoadingPage message={t('checkingCredentials')} />
+        return <LoadingPage />
       }
     }
 

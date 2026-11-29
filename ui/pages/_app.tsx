@@ -1,4 +1,5 @@
 import 'antd/dist/antd.css'
+import { InterfaceLocale } from '../components/interface-locale'
 import 'swiper/css'
 import 'leaflet/dist/leaflet.css'
 import 'react-github-button/assets/style.css'
@@ -15,6 +16,7 @@ import { NextConfigType } from '../next.config.type'
 import { ThemeProvider } from 'src/design/ThemeProvider'
 import { ToastProvider } from 'src/components/primitives/Toast'
 import { GlobalStyles } from 'src/design/GlobalStyles'
+import { ErrorBoundary } from 'src/components/errors/ErrorBoundary'
 
 const { publicRuntimeConfig } = getConfig() as NextConfigType
 
@@ -42,17 +44,21 @@ const App: AppType = ({ Component, pageProps }) => {
 
   return (
     <ApolloProvider client={getClient()}>
-      <ThemeProvider defaultTheme="light" storageKey="omf-theme">
+      <ThemeProvider defaultTheme="dark" storageKey="omf-theme">
         <Head>
           <title>OhMyForm</title>
-          <link rel="icon" type="image/svg+xml" href="/brand/ohmyform-symbol.svg" />
-          <meta name="theme-color" content="#059669" />
-          <meta name="color-scheme" content="light dark" />
+          <link rel="icon" type="image/svg+image" href="/brand/ohmyform-symbol.svg" />
+          <meta name="theme-color" content="#7e22ce" />
+          <meta name="color-scheme" content="dark" />
         </Head>
         <GlobalStyles />
-        <ToastProvider>
-          <Component {...pageProps} />
-        </ToastProvider>
+        <InterfaceLocale>
+          <ToastProvider>
+            <ErrorBoundary>
+              <Component {...pageProps} />
+            </ErrorBoundary>
+          </ToastProvider>
+        </InterfaceLocale>
       </ThemeProvider>
     </ApolloProvider>
   )

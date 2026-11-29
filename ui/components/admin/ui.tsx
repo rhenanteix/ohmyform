@@ -633,8 +633,8 @@ export const AdminRoot = styled.div<{ sidebarOpen: boolean }>`
 
   @media (min-width: 768px) {
     display: grid;
-    grid-template-columns: 224px minmax(0, 1fr);
-    grid-template-rows: 64px minmax(0, 1fr);
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-rows: 76px minmax(0, 1fr);
   }
 `
 
@@ -654,7 +654,7 @@ export const AdminHeader = styled.header`
 
   @media (min-width: 768px) {
     grid-column: 1 / -1;
-    height: 64px;
+    height: 76px;
   }
 `
 
@@ -704,9 +704,9 @@ export const AdminSider = styled(Sider)<{ $sidebarOpen?: boolean }>`
   border-right: 1px solid var(--omf-color-border);
   box-shadow: none;
   flex-shrink: 0;
-  width: 224px !important;
-  min-width: 224px !important;
-  max-width: 224px !important;
+  width: 248px !important;
+  min-width: 248px !important;
+  max-width: 248px !important;
   overflow-y: auto;
 
   .ant-layout-sider-children {
@@ -763,11 +763,12 @@ export const AdminSider = styled(Sider)<{ $sidebarOpen?: boolean }>`
 
   @media (max-width: 767px) {
     position: fixed;
-    top: 0;
+    top: 60px;
     left: 0;
     bottom: 0;
     width: 280px;
     z-index: 50;
+    visibility: ${(props) => (props.$sidebarOpen ? 'visible' : 'hidden')};
     transform: translateX(${(props) => (props.$sidebarOpen ? '0' : '-100%')});
     transition: transform 0.25s ease;
     box-shadow: 6px 0 24px rgba(15, 23, 42, 0.12);
@@ -796,7 +797,7 @@ export const MobileBackdrop = styled.div<{ visible: boolean }>`
 
 export const AdminContent = styled.main<{ padded?: boolean }>`
   flex: 1;
-  padding: 28px 32px;
+  padding: 36px;
   overflow-y: auto;
   min-width: 0;
   min-height: 0;

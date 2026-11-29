@@ -33,7 +33,7 @@ const Submissions: NextPage = () => {
     total: 0,
   });
   const [form, setForm] = useState<FormPagerFragment>();
-  const [entries, setEntries] = useState<SubmissionFragment[]>();
+  const [entries, setEntries] = useState<SubmissionFragment[]>([]);
   const { loading, refetch } = useSubmissionPagerQuery({
     variables: {
       form: router.query.id as string,
@@ -237,4 +237,4 @@ const Submissions: NextPage = () => {
   );
 };
 
-export default withAuth(Submissions, ['admin']);
+export default withAuth(Submissions, ['admin', 'user']);
