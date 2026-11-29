@@ -18,6 +18,10 @@ interface Props {
   remove: (index: number) => void
   move: (from: number, to: number) => void
   index: number
+  draggable?: boolean
+  isDragging?: boolean
+  onDragStart?: (e: React.DragEvent) => void
+  onDragEnd?: () => void
 }
 
 export const FieldCard: React.FC<Props> = ({
@@ -28,13 +32,18 @@ export const FieldCard: React.FC<Props> = ({
   remove,
   move,
   index,
+  draggable = false,
+  isDragging = false,
+  onDragStart,
+  onDragEnd,
 }) => {
   const { t } = useTranslation()
 
-  const type = form.getFieldValue([
-    'form', 'fields', field.name as string, 'type',
-  ]) as string
-  const TypeComponent = useMemo(() => (fieldTypes[type] || fieldTypes.textfield).adminFormField(), [type])
+  const type = form.getFieldValue(['form', 'fields', field.name as string, 'type']) as string
+  const TypeComponent = useMemo(
+    () => (fieldTypes[type] || fieldTypes.textfield).adminFormField(),
+    [type]
+  )
 
   const addLogic = useCallback((add: (defaults: unknown) => void, _index: number) => {
     return (
@@ -74,13 +83,55 @@ export const FieldCard: React.FC<Props> = ({
       className="editor-field-card"
       variant="outlined"
       padding="md"
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      style={{ opacity: isDragging ? 0.5 : 1 }}
     >
       <Space wrap style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
-        <strong>{index + 1}. {t(`type:${type}.name`)}</strong>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span
+            aria-label="Drag handle"
+            role="button"
+            tabIndex={0}
+            style={{
+              display: 'inline-grid',
+              placeItems: 'center',
+              width: 24,
+              height: 24,
+              borderRadius: 6,
+              background: 'var(--omf-color-surface-secondary)',
+              color: 'var(--omf-color-text-muted)',
+              cursor: 'grab',
+              userSelect: 'none',
+            }}
+          >
+            ⋮⋮
+          </span>
+          <strong>
+            {index + 1}. {t(`type:${type}.name`)}
+          </strong>
+        </div>
         <Space wrap>
-          <Button variant="secondary" disabled={index === 0} onClick={() => move(index, index - 1)} aria-label="Mover pergunta para cima">↑</Button>
-          <Button variant="secondary" disabled={index === fields.length - 1} onClick={() => move(index, index + 1)} aria-label="Mover pergunta para baixo">↓</Button>
-          <Button variant="secondary" onClick={() => remove(index)}>Remover pergunta</Button>
+          <Button
+            variant="secondary"
+            disabled={index === 0}
+            onClick={() => move(index, index - 1)}
+            aria-label={t('workspace:moveUp')}
+          >
+            ↑
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={index === fields.length - 1}
+            onClick={() => move(index, index + 1)}
+            aria-label={t('workspace:moveDown')}
+          >
+            ↓
+          </Button>
+          <Button variant="danger" onClick={() => remove(index)}>
+            {t('workspace:removeQuestion')}
+          </Button>
         </Space>
       </Space>
       <Form.Item name={[field.name as string, 'type']} noStyle>
@@ -94,7 +145,9 @@ export const FieldCard: React.FC<Props> = ({
       >
         <Input
           onChange={(e) => {
-            onChangeFields(fields.map((item, i) => i === index ? { ...item, title: e.target.value } : item))
+            onChangeFields(
+              fields.map((item, i) => (i === index ? { ...item, title: e.target.value } : item))
+            )
           }}
         />
       </Form.Item>
@@ -118,37 +171,37 @@ export const FieldCard: React.FC<Props> = ({
 
       <TypeComponent field={field} form={form} />
 
-      <details><summary>Lógica condicional · avançado</summary>
-      <Form.List name={[field.name as string, 'logic']}>
-        {(logic, { add, remove: removeLogic, move }) => {
-          const addAndMove = (index: number) => (defaults) => {
-            add(defaults)
-            move(logic.length, index)
-          }
+      <details>
+        <summary>{t('workspace:conditionalLogic')}</summary>
+        <Form.List name={[field.name as string, 'logic']}>
+          {(logic, { add, remove: removeLogic, move }) => {
+            const addAndMove = (index: number) => (defaults) => {
+              add(defaults)
+              move(logic.length, index)
+            }
 
-          return (
-            <div>
-              {addLogic(addAndMove(0), 0)}
-              {logic.map((field, idx) => (
-                <div key={field.key}>
-                  <Form.Item wrapperCol={{ span: 24 }} noStyle>
-                    <LogicBlock
-                      field={field}
-                      form={form}
-                      fields={fields}
-                      index={idx}
-                      remove={removeLogic}
-                    />
-                  </Form.Item>
-                  {addLogic(addAndMove(idx + 1), idx + 1)}
-                </div>
-              ))}
-            </div>
-          )
-        }}
-      </Form.List>
+            return (
+              <div>
+                {addLogic(addAndMove(0), 0)}
+                {logic.map((field, idx) => (
+                  <div key={field.key}>
+                    <Form.Item wrapperCol={{ span: 24 }} noStyle>
+                      <LogicBlock
+                        field={field}
+                        form={form}
+                        fields={fields}
+                        index={idx}
+                        remove={removeLogic}
+                      />
+                    </Form.Item>
+                    {addLogic(addAndMove(idx + 1), idx + 1)}
+                  </div>
+                ))}
+              </div>
+            )
+          }}
+        </Form.List>
       </details>
     </PrimitiveCard>
   )
 }
-

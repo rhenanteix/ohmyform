@@ -30,17 +30,22 @@ const Brand = styled.a`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    img { transition: none; }
-    &:hover img { transform: none; }
+    img {
+      transition: none;
+    }
+    &:hover img {
+      transform: none;
+    }
   }
 `
 
 export const Logo: React.FC<{
+  href?: string
   width?: number | string
   height?: number | string
   brandText?: boolean
-}> = ({ width = 36, height = 36, brandText = true }) => (
-  <Brand href="/" aria-label="OhMy Form — início">
+}> = ({ width = 36, height = 36, brandText = true, href = '/' }) => (
+  <Brand href={href} aria-label="OhMy Form">
     <img src="/brand/ohmyform-symbol.svg" width={width} height={height} alt="" aria-hidden="true" />
     {brandText && <span>OhMy Form</span>}
   </Brand>

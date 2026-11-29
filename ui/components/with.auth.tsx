@@ -49,7 +49,7 @@ export const withAuth = (Component: any, roles: string[] = [], optional?: boolea
       setAccess(next)
 
       if (!next) {
-        router.push('/').catch((e: Error) => console.error('failed to redirect to /', e))
+        router.push('/403').catch((e: Error) => console.error('failed to redirect to 403', e))
       }
     }, [data])
 

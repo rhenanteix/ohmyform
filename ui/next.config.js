@@ -9,14 +9,16 @@ module.exports = {
   },
   images: {
     disableStaticImages: true,
+    formats: ['image/avif', 'image/webp'],
   },
+  compress: true,
   poweredByHeader: true,
   productionBrowserSourceMaps: process.env.BROWSER_SOURCE_MAPS === 'true',
   publicRuntimeConfig: {
     environment,
     endpoint: process.env.ENDPOINT || '/graphql',
     spa: !!process.env.SPA || false,
-    mainBackground: process.env.MAIN_BACKGROUND || '#059669',
+    mainBackground: process.env.MAIN_BACKGROUND || '#7e22ce',
   },
   serverRuntimeConfig: {
     endpoint: process.env.SERVER_ENDPOINT || process.env.ENDPOINT || '/graphql',

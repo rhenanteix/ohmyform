@@ -1,10 +1,10 @@
-import { Button, Select } from 'antd'
+import { Button } from 'antd'
 import { useRouter } from 'next/router'
 import React from 'react'
 import GitHubButton from 'react-github-button'
 import { useTranslation } from 'react-i18next'
 import { useSettingsQuery } from '../../graphql/query/settings.query'
-import { languages } from '../../i18n'
+import { LanguageSelector } from '../language-selector'
 import { clearAuth, withAuth } from '../with.auth'
 import scss from './footer.module.scss'
 
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const AuthFooterInner: React.FC<Props> = (props) => {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const router = useRouter()
   const { data, loading } = useSettingsQuery()
 
@@ -91,28 +91,7 @@ const AuthFooterInner: React.FC<Props> = (props) => {
             ),
           ]}
       <div style={{ flex: 1 }} />
-      <Select
-        bordered={false}
-        value={
-          i18n.language.startsWith('pt')
-            ? i18n.language.includes('PT')
-              ? 'pt_PT'
-              : 'pt_BR'
-            : i18n.language.replace(/-.*/, '')
-        }
-        onChange={(next) => i18n.changeLanguage(next)}
-        style={{
-          color: '#FFF',
-          paddingLeft: 18,
-        }}
-        suffixIcon={false}
-      >
-        {languages.map((language) => (
-          <Select.Option value={language} key={language}>
-            {t(`language:${language}`)}
-          </Select.Option>
-        ))}
-      </Select>
+      <LanguageSelector />
       {!loading && !data?.hideContrib.value && (
         <>
           <GitHubButton type="stargazers" namespace="ohmyform" repo="ohmyform" />

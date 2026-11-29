@@ -73,8 +73,8 @@ const Workspace = styled.div`
     width: 78px;
     height: 78px;
     border-radius: 22px;
-    background: #eaf0e3;
-    color: #245d4c;
+    background: var(--omf-color-primary-50);
+    color: var(--omf-color-primary-800);
     transform: rotate(-6deg);
     font-size: 32px;
   }

@@ -12,5 +12,15 @@
     "message": "Ocorreu um erro inesperado. Tente novamente ou volte ao início.",
     "retry": "Tentar novamente",
     "home": "Voltar ao início"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "message": "A página que você procura não existe.",
+    "home": "Voltar ao início"
+  },
+  "forbidden": {
+    "title": "Acesso negado",
+    "message": "Você não tem permissão para acessar esta página.",
+    "home": "Voltar ao início"
   }
 }

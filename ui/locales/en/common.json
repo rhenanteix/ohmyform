@@ -12,5 +12,15 @@
     "message": "An unexpected error occurred. Try again or go back to the start.",
     "retry": "Try again",
     "home": "Go back to the start"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you're looking for doesn't exist.",
+    "home": "Go back to the start"
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "message": "You don't have permission to access this page.",
+    "home": "Go back to the start"
   }
 }

@@ -4,7 +4,7 @@ import { withAuth } from 'components/with.auth'
 import { useFormUpdateMutation } from 'graphql/mutation/form.update.mutation'
 import { NextPage } from 'next'
 import { useRouter } from 'next/router'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
 import { FormFragment } from '../../../../graphql/fragment/form.fragment'
@@ -117,11 +117,13 @@ const Index: NextPage = () => {
   const router = useRouter()
   const [form] = Form.useForm()
   const [saving, setSaving] = useState(false)
+  const [autosaving, setAutosaving] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [preview, setPreview] = useState<FormFragment>()
   const [activeTab, setActiveTab] = useState('fields')
   const [update] = useFormUpdateMutation()
   const { addToast } = useToast()
+  const autosaveTimer = useRef<ReturnType<typeof setTimeout>>()
   const sync = () => {
     setPreview({ ...form.getFieldsValue(true).form })
     setDirty(true)
@@ -145,6 +147,26 @@ const Index: NextPage = () => {
     window.addEventListener('beforeunload', beforeUnload)
     return () => window.removeEventListener('beforeunload', beforeUnload)
   }, [dirty])
+
+  useEffect(() => {
+    if (!dirty || saving) return
+    if (autosaveTimer.current) clearTimeout(autosaveTimer.current)
+    const runAutosave = async () => {
+      if (!dirty || saving) return
+      setAutosaving(true)
+      try {
+        await save(false)
+      } finally {
+        setAutosaving(false)
+      }
+    }
+    autosaveTimer.current = setTimeout(() => {
+      void runAutosave()
+    }, 2000)
+    return () => {
+      if (autosaveTimer.current) clearTimeout(autosaveTimer.current)
+    }
+  }, [dirty, saving])
   const invalid = () => {
     addToast({ type: 'error', title: t('workspace:requiredFields') })
   }
@@ -185,6 +207,13 @@ const Index: NextPage = () => {
       setSaving(false)
     }
   }
+  const saveStatusText = saving
+    ? t('workspace:saving')
+    : autosaving
+      ? t('workspace:autosaving')
+      : dirty
+        ? t('workspace:unsaved')
+        : t('workspace:saved')
   const tabs = [
     {
       id: 'fields',
@@ -237,17 +266,13 @@ const Index: NextPage = () => {
               <h1>{preview?.title || data?.form.title || t('workspace:loadingForm')}</h1>
               <span className="save-state">
                 {data?.form.isLive ? t('workspace:liveState') : t('workspace:draftState')} ·{' '}
-                {saving
-                  ? t('workspace:saving')
-                  : dirty
-                  ? t('workspace:unsaved')
-                  : t('workspace:saved')}
+                {saveStatusText}
               </span>
             </div>
             <div className="builder-actions">
               <Button
                 variant="ghost"
-                onClick={() => router.push(`/admin/forms/${router.query.id}/submissions`)}
+                onClick={() => router.push(`/admin/forms/${router.query.id as string}/submissions`)}
               >
                 {t('workspace:responses')}
               </Button>

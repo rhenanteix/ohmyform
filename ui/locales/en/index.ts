@@ -1,3 +1,4 @@
+import workspace from './workspace.json'
 import admin from './admin.json'
 import landing from './landing.json'
 import common from './common.json'
@@ -13,6 +14,7 @@ import user from './user.json'
 import validation from './validation.json'
 
 export const en = {
+  workspace,
   admin,
   landing,
   common,

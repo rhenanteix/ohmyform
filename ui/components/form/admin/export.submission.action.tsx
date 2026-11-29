@@ -1,5 +1,4 @@
 import { message } from 'antd'
-import ExcelJS, { CellValue } from 'exceljs'
 import { useCallback, useState } from 'react'
 import { SubmissionFragment } from '../../../graphql/fragment/submission.fragment'
 import { useFormQuery } from '../../../graphql/query/form.query'
@@ -9,6 +8,17 @@ import { fieldTypes } from '../types'
 interface Props {
   form: string
   trigger: (open: () => any, loading: boolean) => JSX.Element
+}
+
+const BOM = '\uFEFF'
+
+const escapeCsv = (value: unknown): string => {
+  if (value === null || value === undefined) return ''
+  const text = String(value)
+  if (/[",\n\r]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`
+  }
+  return text
 }
 
 export const ExportSubmissionAction: React.FC<Props> = (props) => {
@@ -30,20 +40,11 @@ export const ExportSubmissionAction: React.FC<Props> = (props) => {
     setLoading(true)
 
     try {
-      const workbook = new ExcelJS.Workbook()
-      workbook.creator = 'OhMyForm'
-      workbook.lastModifiedBy = 'OhMyForm'
-      workbook.created = new Date()
-      workbook.modified = new Date()
-
-      const orderedFields = form.data.form.fields
-        .map(field => field)
+      const orderedFields = (form.data?.form.fields || [])
+        .map((field) => field)
         .sort((a, b) => (a.idx ?? 0) - (b.idx ?? 0))
 
-      // TODO should go through deleted fields as well to have a complete overview!
-
-      const sheet = workbook.addWorksheet('Submissions')
-      sheet.getRow(1).values = [
+      const header = [
         'Submission ID',
         'Created',
         'Last Change',
@@ -54,14 +55,8 @@ export const ExportSubmissionAction: React.FC<Props> = (props) => {
         ...orderedFields.map((field) => `${field.title} (${field.type})`),
       ]
 
-      const firstPage = await getSubmissions({
-        form: props.form,
-        limit: 50,
-        start: 0,
-      })
-
-      const buildRow = (data: SubmissionFragment): CellValue[] => {
-        const row: CellValue[] = [
+      const buildRow = (data: SubmissionFragment): string[] => {
+        const row: string[] = [
           data.id,
           data.created,
           data.lastModified,
@@ -72,13 +67,10 @@ export const ExportSubmissionAction: React.FC<Props> = (props) => {
         ]
 
         orderedFields.forEach((formField) => {
-          const field = data.fields.find(submission => submission.field?.id === formField.id)
-
+          const field = data.fields.find((submission) => submission.field?.id === formField.id)
           try {
-            fieldTypes[field.type]?.stringifyValue(field.value)
-
-            row.push(fieldTypes[field.type]?.stringifyValue(field.value))
-          } catch (e) {
+            row.push(fieldTypes[field.type]?.stringifyValue(field.value) ?? '')
+          } catch {
             row.push('')
           }
         })
@@ -86,29 +78,37 @@ export const ExportSubmissionAction: React.FC<Props> = (props) => {
         return row
       }
 
-      firstPage.data.pager.entries.forEach((row, index) => {
-        sheet.getRow(index + 2).values = buildRow(row)
+      const rows: string[][] = []
+
+      const firstPage = await getSubmissions({
+        form: props.form,
+        limit: 50,
+        start: 0,
+      })
+
+      firstPage.data.pager.entries.forEach((row) => {
+        rows.push(buildRow(row))
       })
 
       const pages = Math.ceil(firstPage.data.pager.total / 50)
       for (let page = 1; page < pages; page++) {
-        // now process each page!
         const next = await getSubmissions({
           form: props.form,
           limit: 50,
           start: page * 50,
         })
-
-        next.data.pager.entries.forEach((row, index) => {
-          sheet.getRow(index + 2 + page * 50).values = buildRow(row)
+        next.data.pager.entries.forEach((row) => {
+          rows.push(buildRow(row))
         })
       }
 
-      const buffer = await workbook.xlsx.writeBuffer()
+      const csvLines = [header.map(escapeCsv).join(','), ...rows.map((row) => row.map(escapeCsv).join(','))]
+      const csvContent = BOM + csvLines.join('\n')
 
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
       const link = document.createElement('a')
-      link.href = window.URL.createObjectURL(new Blob([buffer], { type: 'application/xlsx' }))
-      link.download = 'submissions.xlsx'
+      link.href = window.URL.createObjectURL(blob)
+      link.download = 'submissions.csv'
       link.click()
     } catch (e) {
       console.log('error', e)
@@ -117,9 +117,7 @@ export const ExportSubmissionAction: React.FC<Props> = (props) => {
       })
     }
     setLoading(false)
-  }, [
-    form, getSubmissions, props.form, setLoading, loading,
-  ])
+  }, [form, getSubmissions, props.form, setLoading, loading])
 
   return props.trigger(() => exportSubmissions(), loading)
 }

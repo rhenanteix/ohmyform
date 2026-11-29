@@ -54,7 +54,7 @@ const DashboardView = styled.div`
     align-items: center;
     gap: 10px;
     padding: 13px 18px;
-    background: #245d4c;
+    background: var(--omf-gradients-primary);
     color: white;
     border-radius: 8px;
     font-weight: 600;
@@ -224,7 +224,7 @@ const DashboardView = styled.div`
     color: #52664b;
   }
   .guide a {
-    color: #245d4c;
+    color: var(--omf-colors-text-link);
     font-size: 12px;
     font-weight: 600;
     display: inline-flex;

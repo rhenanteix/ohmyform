@@ -4,6 +4,7 @@ import { FiMenu } from 'react-icons/fi'
 import styled from 'styled-components'
 import { Logo } from '../ui'
 import styles from './landing.module.scss'
+import { LanguageSelector } from '../language-selector'
 import { Drawer } from 'antd'
 
 const Nav = styled.nav`
@@ -76,17 +77,21 @@ export const Navbar = () => {
           <A href="#perguntas">{t('nav.faq')}</A>
         </Links>
         <Actions>
+          <LanguageSelector />
           <A href="/login">{t('nav.login')}</A>
           <a className={styles.button} href="/register">
             {t('nav.cta')}
           </a>
         </Actions>
-        <Burger onClick={() => setOpen(true)} aria-label={t('nav.menu')} aria-expanded={open}>
-          <FiMenu size={22} />
-        </Burger>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} className="mobile-actions">
+          <Burger onClick={() => setOpen(true)} aria-label={t('nav.menu')} aria-expanded={open}>
+            <FiMenu size={22} />
+          </Burger>
+        </div>
       </Bar>
       <Drawer visible={open} onClose={() => setOpen(false)} placement="right" title="OhMyForm">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <LanguageSelector />
           <A href="#recursos" onClick={() => setOpen(false)}>
             {t('nav.features')}
           </A>

@@ -1,16 +1,16 @@
 export const colors = {
   primary: {
-    50: '#edf3e9',
-    100: '#ddebd5',
-    200: '#c5dbb9',
-    300: '#a0c29a',
-    400: '#7ba47c',
-    500: '#498369',
-    600: '#245d4c',
-    700: '#1c4d3e',
-    800: '#193f34',
-    900: '#17352d',
-    950: '#10251f',
+    50: '#faf5ff',
+    100: '#f3e8ff',
+    200: '#e9d5ff',
+    300: '#d8b4fe',
+    400: '#c084fc',
+    500: '#a855f7',
+    600: '#9333ea',
+    700: '#7e22ce',
+    800: '#6b21a8',
+    900: '#581c87',
+    950: '#3b0764',
   },
   neutral: {
     50: '#fafafa',
@@ -40,9 +40,9 @@ export const colors = {
   },
   semantic: {
     success: {
-      light: '#ddebd5',
-      DEFAULT: '#498369',
-      dark: '#1c4d3e',
+      light: '#dcfce7',
+      DEFAULT: '#15803d',
+      dark: '#14532d',
       foreground: '#ffffff',
     },
     warning: {
@@ -75,14 +75,14 @@ export const colors = {
     secondary: '#637167',
     muted: '#748178',
     inverse: '#ffffff',
-    link: '#245d4c',
-    linkHover: '#1c4d3e',
+    link: '#7e22ce',
+    linkHover: '#6b21a8',
   },
   border: {
     DEFAULT: '#e1e6dd',
     strong: '#cbd4c7',
     muted: '#f0f2ec',
-    focus: '#245d4c',
+    focus: '#a855f7',
   },
   overlay: {
     light: 'rgba(15, 23, 42, 0.4)',
@@ -93,17 +93,17 @@ export const colors = {
 
 export const darkColors = {
   primary: {
-    50: '#022c22',
-    100: '#064e3b',
-    200: '#065f46',
-    300: '#047857',
-    400: '#059669',
-    500: '#10b981',
-    600: '#34d399',
-    700: '#6ee7b7',
-    800: '#a7f3d0',
-    900: '#d1fae5',
-    950: '#ecfdf5',
+    50: '#fdf4ff',
+    100: '#faf5ff',
+    200: '#f3e8ff',
+    300: '#e9d5ff',
+    400: '#d8b4fe',
+    500: '#c084fc',
+    600: '#a855f7',
+    700: '#9333ea',
+    800: '#7e22ce',
+    900: '#6b21a8',
+    950: '#581c87',
   },
   neutral: {
     50: '#0a0a0a',
@@ -133,16 +133,16 @@ export const darkColors = {
   },
   semantic: {
     success: {
-      light: '#064e3b',
-      DEFAULT: '#10b981',
-      dark: '#34d399',
-      foreground: '#000000',
+      light: '#dcfce7',
+      DEFAULT: '#15803d',
+      dark: '#14532d',
+      foreground: '#ffffff',
     },
     warning: {
-      light: '#78350f',
+      light: '#fef3c7',
       DEFAULT: '#f59e0b',
-      dark: '#fbbf24',
-      foreground: '#000000',
+      dark: '#b45309',
+      foreground: '#ffffff',
     },
     error: {
       light: '#7f1d1d',
@@ -168,14 +168,14 @@ export const darkColors = {
     secondary: '#cbd5e1',
     muted: '#94a3b8',
     inverse: '#0f172a',
-    link: '#34d399',
-    linkHover: '#6ee7b7',
+    link: '#d8b4fe',
+    linkHover: '#e9d5ff',
   },
   border: {
     DEFAULT: '#334155',
     strong: '#475569',
     muted: '#1e293b',
-    focus: '#34d399',
+    focus: '#c084fc',
   },
   overlay: {
     light: 'rgba(0, 0, 0, 0.4)',
@@ -262,7 +262,7 @@ export const shadows = {
   lg: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
   xl: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
   inner: 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
-  focus: '0 0 0 3px rgb(16 185 129 / 0.4)',
+  focus: '0 0 0 3px rgb(168 85 247 / 0.4)',
 }
 
 export const transitions = {
@@ -293,9 +293,9 @@ export const zIndex = {
 }
 
 export const gradients = {
-  primary: 'linear-gradient(135deg, #245d4c 0%, #245d4c 100%)',
-  primaryHover: 'linear-gradient(135deg, #047857 0%, #065f46 100%)',
-  primaryText: 'linear-gradient(135deg, #059669 0%, #10b981 50%, #f59e0b 100%)',
+  primary: 'linear-gradient(135deg, #7e22ce 0%, #9333ea 100%)',
+  primaryHover: 'linear-gradient(135deg, #6b21a8 0%, #7e22ce 100%)',
+  primaryText: 'linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #f59e0b 100%)',
   surface: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
   surfaceDark: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
 }

@@ -44,12 +44,12 @@ const App: AppType = ({ Component, pageProps }) => {
 
   return (
     <ApolloProvider client={getClient()}>
-      <ThemeProvider defaultTheme="light" storageKey="omf-theme">
+      <ThemeProvider defaultTheme="dark" storageKey="omf-theme">
         <Head>
           <title>OhMyForm</title>
-          <link rel="icon" type="image/svg+xml" href="/brand/ohmyform-symbol.svg" />
-          <meta name="theme-color" content="#059669" />
-          <meta name="color-scheme" content="light dark" />
+          <link rel="icon" type="image/svg+image" href="/brand/ohmyform-symbol.svg" />
+          <meta name="theme-color" content="#7e22ce" />
+          <meta name="color-scheme" content="dark" />
         </Head>
         <GlobalStyles />
         <InterfaceLocale>

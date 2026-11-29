@@ -1,35 +1,28 @@
-import { NextPage } from 'next';
-import { useRouter } from 'next/router';
-import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { withAuth } from '../../components/with.auth';
-import { useProfileUpdateMutation } from '../../graphql/mutation/profile.update.mutation';
-import { useProfileQuery } from '../../graphql/query/admin.profile.query';
-import { languages } from '../../i18n';
-import { AdminStructure } from 'components/admin/structure';
-import {
-  Button,
-  Input,
-  Select,
-  Divider,
-  ToastProvider,
-  useToast,
-} from 'src/components/primitives';
+import { NextPage } from 'next'
+import { useRouter } from 'next/router'
+import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { withAuth } from '../../components/with.auth'
+import { useProfileUpdateMutation } from '../../graphql/mutation/profile.update.mutation'
+import { useProfileQuery } from '../../graphql/query/admin.profile.query'
+import { languages } from '../../i18n'
+import { AdminStructure } from 'components/admin/structure'
+import { Button, Input, Select, Divider, ToastProvider, useToast } from 'src/components/primitives'
 import { Form, Input as AntdInput } from 'antd'
 import { useForm } from 'antd/lib/form/Form'
-import styled from 'styled-components';
+import styled from 'styled-components'
 
 const ProfileContainer = styled.div`
   max-width: 800px;
   margin: 0 auto;
-`;
+`
 
 const FormCard = styled.div`
   background: var(--omf-color-surface);
   border-radius: var(--omf-radius-xl);
   border: 1px solid var(--omf-color-border);
   padding: var(--omf-spacing-6);
-`;
+`
 
 const PageHeader = styled.div`
   display: flex;
@@ -38,26 +31,26 @@ const PageHeader = styled.div`
   gap: var(--omf-spacing-4);
   margin-bottom: var(--omf-spacing-6);
   flex-wrap: wrap;
-`;
+`
 
 const PageHeaderContent = styled.div`
   flex: 1;
   min-width: 0;
-`;
+`
 
 const PageHeaderTitle = styled.h1`
   margin: 0;
   font-size: var(--omf-typography-fontSize-2xl);
   font-weight: var(--omf-typography-fontWeight-semibold);
   color: var(--omf-colors-text-primary);
-`;
+`
 
 const PageHeaderSubtitle = styled.p`
   margin: var(--omf-spacing-1) 0 0;
   font-size: var(--omf-typography-fontSize-md);
   color: var(--omf-colors-text-secondary);
   line-height: 1.5;
-`;
+`
 
 const PageHeaderActions = styled.div`
   display: flex;
@@ -65,45 +58,45 @@ const PageHeaderActions = styled.div`
   gap: var(--omf-spacing-3);
   flex-shrink: 0;
   flex-wrap: wrap;
-`;
+`
 
 const Flex = styled.div`
   display: flex;
   justify-content: flex-end;
-`;
+`
 
 interface FormData {
   user: {
-    id: string;
-    email: string;
-    language: string;
-    firstName: string;
-    lastName: string;
-  };
-  password: string;
-  confirm: string;
+    id: string
+    email: string
+    language: string
+    firstName: string
+    lastName: string
+  }
+  password: string
+  confirm: string
 }
 
 const Profile: NextPage = () => {
-  const { t } = useTranslation();
-  const [form] = useForm<FormData>();
-  const [saving, setSaving] = useState(false);
-  const router = useRouter();
-  const { addToast } = useToast();
+  const { t, i18n } = useTranslation()
+  const [form] = useForm<FormData>()
+  const [saving, setSaving] = useState(false)
+  const router = useRouter()
+  const { addToast } = useToast()
 
   useProfileQuery({
     onCompleted: (next) => {
-      form.setFieldsValue(next);
+      form.setFieldsValue(next)
     },
     onError(_e) {
-      void router.push('/');
+      void router.push('/')
     },
-  });
+  })
 
-  const [update] = useProfileUpdateMutation();
+  const [update] = useProfileUpdateMutation()
 
   const save = async (data: FormData) => {
-    setSaving(true);
+    setSaving(true)
 
     try {
       const next = (
@@ -115,24 +108,23 @@ const Profile: NextPage = () => {
             },
           },
         })
-      ).data;
+      ).data
 
-      form.setFieldsValue(next);
+      form.setFieldsValue(next)
+      if (data.user.language) await i18n.changeLanguage(data.user.language)
 
-      addToast({ type: 'success', title: t('profile:updated') });
+      addToast({ type: 'success', title: t('profile:updated') })
     } catch (e) {
-      console.error('failed to save', e);
-      addToast({ type: 'error', title: t('profile:updateError') });
+      console.error('failed to save', e)
+      addToast({ type: 'error', title: t('profile:updateError') })
     }
 
-    setSaving(false);
-  };
+    setSaving(false)
+  }
 
   return (
     <ToastProvider>
       <AdminStructure
-        title={t('admin:profile')}
-        subTitle={t('admin:profileSubtitle')}
         selected="profile"
         breadcrumbs={[{ name: t('admin:home'), href: '/admin' }, { name: t('admin:profile') }]}
       >
@@ -143,7 +135,13 @@ const Profile: NextPage = () => {
               <PageHeaderSubtitle>{t('admin:profileSubtitle')}</PageHeaderSubtitle>
             </PageHeaderContent>
             <PageHeaderActions>
-              <Button variant="primary" type="submit" form="profile-form" loading={saving} size="md">
+              <Button
+                variant="primary"
+                type="submit"
+                form="profile-form"
+                loading={saving}
+                size="md"
+              >
                 {t('profile:updateNow')}
               </Button>
             </PageHeaderActions>
@@ -154,7 +152,7 @@ const Profile: NextPage = () => {
               form={form}
               onFinish={save}
               onFinishFailed={() => {
-                addToast({ type: 'error', title: t('validation:mandatoryFieldsMissing') });
+                addToast({ type: 'error', title: t('validation:mandatoryFieldsMissing') })
               }}
               labelCol={{
                 xs: { span: 24 },
@@ -228,16 +226,16 @@ const Profile: NextPage = () => {
                     required: true,
                     message: t('validation:confirmPasswordRequired'),
                     validator(_rule, value, callback) {
-                      const getFieldValue = (name: string) => form.getFieldValue(name) as string;
-                      const password = getFieldValue('password');
+                      const getFieldValue = (name: string) => form.getFieldValue(name) as string
+                      const password = getFieldValue('password')
                       if (!password) {
-                        callback();
-                        return;
+                        callback()
+                        return
                       }
                       if (!value || password === value) {
-                        callback();
+                        callback()
                       } else {
-                        callback(t('validation:passwordConfirmMismatch'));
+                        callback(t('validation:passwordConfirmMismatch'))
                       }
                     },
                   },
@@ -256,7 +254,7 @@ const Profile: NextPage = () => {
         </ProfileContainer>
       </AdminStructure>
     </ToastProvider>
-  );
-};
+  )
+}
 
-export default withAuth(Profile);
+export default withAuth(Profile)
